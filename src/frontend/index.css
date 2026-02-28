@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Fraunces (Display) ─────────────────────────────────── */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/assets/fonts/Fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Sora (Body) ────────────────────────────────────────── */
+@font-face {
+  font-family: "Sora";
+  src: url("/assets/fonts/Sora.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --radius: 0.25rem;
+
+    /* Dark cinematic photography palette */
+    --background: 0.10 0.005 285;
+    --foreground: 0.94 0.008 75;
+
+    --card: 0.13 0.006 285;
+    --card-foreground: 0.94 0.008 75;
+
+    --popover: 0.13 0.006 285;
+    --popover-foreground: 0.94 0.008 75;
+
+    /* Gold accent */
+    --primary: 0.72 0.12 78;
+    --primary-foreground: 0.10 0.005 285;
+
+    --secondary: 0.18 0.008 285;
+    --secondary-foreground: 0.85 0.008 75;
+
+    --muted: 0.16 0.006 285;
+    --muted-foreground: 0.55 0.01 285;
+
+    --accent: 0.72 0.12 78;
+    --accent-foreground: 0.10 0.005 285;
+
+    --destructive: 0.60 0.22 25;
+    --destructive-foreground: 0.94 0.008 75;
+
+    --border: 0.22 0.008 285;
+    --input: 0.22 0.008 285;
+    --ring: 0.72 0.12 78;
+
+    --chart-1: 0.72 0.12 78;
+    --chart-2: 0.60 0.10 200;
+    --chart-3: 0.55 0.14 145;
+    --chart-4: 0.65 0.18 30;
+    --chart-5: 0.50 0.12 300;
+
+    --sidebar: 0.12 0.006 285;
+    --sidebar-foreground: 0.94 0.008 75;
+    --sidebar-primary: 0.72 0.12 78;
+    --sidebar-primary-foreground: 0.10 0.005 285;
+    --sidebar-accent: 0.18 0.008 285;
+    --sidebar-accent-foreground: 0.85 0.008 75;
+    --sidebar-border: 0.22 0.008 285;
+    --sidebar-ring: 0.72 0.12 78;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Sora", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Fraunces", serif;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: "Fraunces", serif;
+  }
+
+  .text-gold {
+    color: oklch(0.72 0.12 78);
+  }
+
+  .bg-gold {
+    background-color: oklch(0.72 0.12 78);
+  }
+
+  .border-gold {
+    border-color: oklch(0.72 0.12 78);
+  }
+
+  .grain-overlay::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  .nav-blur {
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+  }
+
+  .photo-card-hover {
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      box-shadow 0.4s ease;
+  }
+
+  .photo-card-hover:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 20px 60px oklch(0 0 0 / 60%);
+  }
+
+  .lightbox-backdrop {
+    background: oklch(0.05 0 0 / 0.95);
+    backdrop-filter: blur(8px);
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      oklch(0.16 0.006 285) 25%,
+      oklch(0.20 0.008 285) 50%,
+      oklch(0.16 0.006 285) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
