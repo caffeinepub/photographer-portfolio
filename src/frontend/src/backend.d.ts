@@ -47,6 +47,7 @@ export interface backendInterface {
     addCategory(category: string): Promise<void>;
     addPhoto(id: string, title: string, description: string, category: string, blob: ExternalBlob, featured: boolean): Promise<void>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
+    claimAdminIfFirst(): Promise<void>;
     deleteCategory(category: string): Promise<void>;
     deletePhoto(id: string): Promise<void>;
     getAbout(): Promise<About>;

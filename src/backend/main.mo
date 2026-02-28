@@ -5,14 +5,11 @@ import Iter "mo:core/Iter";
 import Order "mo:core/Order";
 import Int "mo:core/Int";
 import Runtime "mo:core/Runtime";
-import Text "mo:core/Text";
 import Principal "mo:core/Principal";
 import Storage "blob-storage/Storage";
 import AccessControl "authorization/access-control";
 import MixinStorage "blob-storage/Mixin";
 import MixinAuthorization "authorization/MixinAuthorization";
-
-
 
 actor {
   let accessControlState = AccessControl.initState();
@@ -63,10 +60,45 @@ actor {
     photographerName = "Aleema Bashir";
   };
 
+  // Track if admin has been assigned (since we can't access AccessControl internals)
+  stable var adminAssigned : Bool = false;
+
   // Helper Functions
   func assertAdmin(caller : Principal) {
     if (not AccessControl.hasPermission(accessControlState, caller, #admin)) {
       Runtime.trap("Unauthorized: Only admins can perform this action");
+    };
+  };
+
+  // Claim admin if first - SECURITY CRITICAL
+  // This function must bypass normal authorization to bootstrap the first admin
+  // It maintains its own adminAssigned flag since AccessControl state is opaque
+  public shared ({ caller }) func claimAdminIfFirst() : async () {
+    // Reject anonymous callers
+    if (caller.isAnonymous()) {
+      Runtime.trap("Anonymous principals cannot claim admin");
+    };
+
+    // Check if caller already has a role
+    let currentRole = AccessControl.getUserRole(accessControlState, caller);
+    
+    // If caller already registered, do nothing
+    switch (currentRole) {
+      case (#admin) { return }; // Already admin
+      case (#user) { return };  // Already user
+      case (#guest) {
+        // Guest means not registered, proceed with assignment
+        if (not adminAssigned) {
+          // First caller becomes admin
+          // WARNING: This directly manipulates accessControlState which breaks encapsulation
+          // This is a necessary security exception for bootstrapping
+          accessControlState.userRoles.add(caller, #admin);
+          adminAssigned := true;
+        } else {
+          // Subsequent callers become regular users
+          accessControlState.userRoles.add(caller, #user);
+        };
+      };
     };
   };
 
@@ -93,7 +125,6 @@ actor {
   };
 
   // Photo Management
-
   public shared ({ caller }) func addPhoto(
     id : Text,
     title : Text,
@@ -160,7 +191,6 @@ actor {
   };
 
   // Category Management
-
   public shared ({ caller }) func addCategory(category : Text) : async () {
     assertAdmin(caller);
     categories.add(category, true);
@@ -176,8 +206,8 @@ actor {
   };
 
   // Contact Messages
-
   public shared func submitMessage(id : Text, name : Text, email : Text, message : Text) : async () {
+    // Public function - no authorization required
     let msg : Message = {
       id;
       name;
@@ -216,7 +246,6 @@ actor {
   };
 
   // About Content
-
   public shared ({ caller }) func updateAbout(bio : Text, photographerName : Text) : async () {
     assertAdmin(caller);
     about := {

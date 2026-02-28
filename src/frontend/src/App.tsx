@@ -6,11 +6,15 @@ import GallerySection from "@/components/GallerySection";
 import HeroSection from "@/components/HeroSection";
 import Navbar from "@/components/Navbar";
 import { Toaster } from "@/components/ui/sonner";
+import { useClaimAdmin } from "@/hooks/useClaimAdmin";
 import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 
 export default function App() {
   const [adminOpen, setAdminOpen] = useState(false);
+
+  // Claim admin automatically if this is the first user to log in
+  useClaimAdmin();
 
   return (
     <div className="min-h-screen bg-background text-foreground grain-overlay">

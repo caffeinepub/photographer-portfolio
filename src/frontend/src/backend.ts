@@ -140,6 +140,7 @@ export interface backendInterface {
     addCategory(category: string): Promise<void>;
     addPhoto(id: string, title: string, description: string, category: string, blob: ExternalBlob, featured: boolean): Promise<void>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
+    claimAdminIfFirst(): Promise<void>;
     deleteCategory(category: string): Promise<void>;
     deletePhoto(id: string): Promise<void>;
     getAbout(): Promise<About>;
@@ -298,6 +299,20 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n9(this._uploadFile, this._downloadFile, arg1));
+            return result;
+        }
+    }
+    async claimAdminIfFirst(): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.claimAdminIfFirst();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.claimAdminIfFirst();
             return result;
         }
     }

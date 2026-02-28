@@ -67,6 +67,7 @@ export interface _SERVICE {
     undefined
   >,
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
+  'claimAdminIfFirst' : ActorMethod<[], undefined>,
   'deleteCategory' : ActorMethod<[string], undefined>,
   'deletePhoto' : ActorMethod<[string], undefined>,
   'getAbout' : ActorMethod<[], About>,
